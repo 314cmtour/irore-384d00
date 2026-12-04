@@ -231,5 +231,29 @@
 })();
 </script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "0f76e62370564faeb2e8a5604facb91d"}'></script><!-- End Cloudflare Web Analytics -->
+<!-- 滞在時間（開いていた時間・どこまで読んだか・ティーザーを押したか）を 1訪問1行で残す。個人を特定する情報は送らない -->
+<script>
+(function(){
+  var URL_='https://script.google.com/macros/s/AKfycby3gEBqjP04G0fxTQuN1MX7LaPJb66EQLKIV6EzyDteTx1hnCTd2NivZrr9xtUnEF_e8w/exec';
+  try{ if(/[?&]me=1/.test(location.search)) localStorage.setItem('irore_me','1'); if(localStorage.getItem('irore_me')) return; }catch(e){}
+  if(!navigator.sendBeacon) return;
+  var id=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-6);
+  var shown=0, since=document.visibilityState==='visible'?Date.now():0, maxS=0, played=0;
+  function secs(){ return Math.round((shown+(since?Date.now()-since:0))/1000); }
+  function scroll(){ var h=document.documentElement.scrollHeight-innerHeight; var p=h>0?Math.round(scrollY/h*100):100; if(p>maxS) maxS=Math.min(100,p); }
+  var ua=navigator.userAgent, os=/iPhone|iPad/.test(ua)?'iOS':/Android/.test(ua)?'Android':/Windows/.test(ua)?'Windows':/Mac/.test(ua)?'Mac':'その他';
+  var br=/Edg\//.test(ua)?'Edge':/CriOS|Chrome\//.test(ua)?'Chrome':/Firefox|FxiOS/.test(ua)?'Firefox':/Safari/.test(ua)?'Safari':'その他';
+  var ref=''; try{ ref=document.referrer?new URL(document.referrer).hostname:''; }catch(e){}
+  function send(){ scroll(); try{ navigator.sendBeacon(URL_, JSON.stringify({k:'irore1',v:id,t:secs(),s:maxS,p:played,os:os,br:br,w:screen.width,r:ref})); }catch(e){} }
+  addEventListener('scroll', scroll, {passive:true});
+  document.addEventListener('click', function(e){ if(e.target.closest && e.target.closest('.vplay,.vfull')){ played=1; send(); } });
+  document.addEventListener('visibilitychange', function(){
+    if(document.visibilityState==='hidden'){ if(since){ shown+=Date.now()-since; since=0; } send(); }
+    else { since=Date.now(); }
+  });
+  addEventListener('pagehide', send);
+  setTimeout(send, 15000);
+})();
+</script>
 </body>
 </html>
